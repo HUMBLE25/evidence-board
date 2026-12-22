@@ -1,0 +1,4 @@
+interface:
+  display_name: "근거 중심 작업 현황판"
+  short_description: "개발·연구 과업의 의존 관계와 검토 근거를 한 화면에서 관리합니다"
+  default_prompt: "$evidence-board 로 이 프로젝트의 과업, 선행 조건, 담당, 검증 근거와 다음 행동을 정리하고 현황판을 만들어 주세요."

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.board/
+.playwright-cli/
+reports/
+evidence/
+/board.html
+examples/**/board.html
+.env*
