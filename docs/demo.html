@@ -1,0 +1,233 @@
+<!doctype html><!-- evidence-board -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>작업 현황</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#18283f;font:14px/1.55 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,summary,select{cursor:pointer}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d8e1ed;border-radius:9px;background:white;padding:8px 12px;max-width:100%}
+button{font-weight:650}button:hover,summary:hover{background:#edf5ff}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ec9646}textarea{width:100%;resize:vertical}h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:-.6px}h2{font-size:18px}h3{font-size:15px}small,footer,.muted{color:#60718b;font-size:12px}b{font-weight:700}
+header{color:#fff;background:#11243e}header>div,main{max-width:1710px;margin:auto;padding:16px 3%}
+.row,.spread,header>div,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;letter-spacing:1px;font-size:18px;border-right:1px solid #fff4;padding-right:18px;margin-right:6px}
+header small{margin-right:auto;color:#c9dbf2}header button{font-size:12px;color:white;background:#ffffff10;border-color:#ffffff4d}
+.primary{background:#2364d7;color:white;border-color:#2364d7}header button:hover,.primary:hover{background:#2257b5}
+.box,.metrics button,aside{border-radius:15px;background:white;border:1px solid #dce4ef;box-shadow:0 2px 4px #15274704;padding:16px 18px;min-width:0}
+#live{padding:10px 15px;margin-bottom:12px}.dot{width:8px;height:8px;display:inline-block;border-radius:100%;background:currentColor;margin-right:6px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.metrics button{text-align:left;font-size:12px;color:#435776;font-weight:500}
+.metrics button:hover{border-color:#4982d4}.metrics b{font-size:26px;letter-spacing:-1px;display:block;margin:3px 0;color:#172d46}.metrics span{font-size:15px;letter-spacing:0;color:#7485a0}
+nav{gap:2px;border-bottom:1px solid #d7e1eb;margin-bottom:14px}nav button{background:none;border:none;border-radius:0;border-bottom:3px solid transparent;color:#556981;padding:10px 16px}
+nav button.active{border-color:#2364d7;color:#1954b3}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(334px,31%,460px);gap:16px;align-items:start}
+.scroll{overflow:auto}#graph{position:relative;display:grid;row-gap:55px;padding:24px 12px;background:radial-gradient(#dfe7f2 1px,transparent 1px) 0 0/17px 17px;margin:12px 0;min-height:320px;align-content:center}
+#edges{position:absolute;width:100%;height:100%;pointer-events:none;inset:0}.level{display:flex;gap:24px;justify-content:space-evenly;align-items:stretch}
+.node{position:relative;flex:1 1 0;max-width:255px;background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;text-align:left;line-height:1.35}
+.node[aria-pressed=true],.node:hover{box-shadow:0 0 0 2px var(--ink),0 3px 10px #29385822;background:var(--bg)}
+.node[aria-pressed=true]:after{content:'선택';position:absolute;right:10px;top:-11px;background:var(--ink);color:white;font-size:11px;border-radius:20px;padding:2px 9px}
+.node b{font-size:15px}.node .spread{font-size:12px;color:#40536b;gap:4px}
+.bar{height:5px;display:flex;overflow:hidden;border-radius:8px;background:#18355b18;margin:8px 0}.bar i{background:#118466}.bar i:nth-child(2){background:#518de9}.bar i:nth-child(3){background:#e88650}
+aside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.hint{padding:11px 13px;background:#f0f6ff;color:#315885;border-radius:9px;margin:12px 0;font-size:13px}
+summary{padding:12px 0}details,article{border-top:1px solid #e3ebf5;margin-top:10px}article{padding:12px 0}article p,section p{margin:6px 0}
+.chip,.link{font-size:12px;padding:4px 8px;border-radius:7px}.chip{white-space:nowrap;background:#eef2f7;color:#465a70;font-weight:650}.link,.blue{color:#1756b4}.good{color:#067357}.bad{color:#ac421c}
+.chip.good{background:#daf5eb}.chip.bad{background:#ffeddf}.chip.blue{background:#e7f1ff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.stack>*+*,.gap{margin-top:12px}table{border-collapse:collapse;width:100%;text-align:left;min-width:680px;font-size:13px}td,th{padding:11px;border-bottom:1px solid #e1e8f2;vertical-align:top}th{background:#f2f6fb}
+footer{margin:20px 0}#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#11243e;color:#fff;padding:12px 20px;border-radius:12px;z-index:5}#notice:empty{display:none}
+@media(max-width:940px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}.metrics{grid-template-columns:1fr 1fr}nav button{padding:8px}}
+@media(max-width:520px){.metrics button,.box,aside{padding:11px}.metrics b{font-size:22px}header h1{width:100%}.metrics{gap:7px}}
+</style></head><body>
+<header><div><b class="logo"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 5v18m0-10h15M6 22h15" stroke="#85b6ff" stroke-width="2.5"/><g fill="#85b6ff"><rect x="2" y="1" width="8" height="8" rx="2"/><rect x="17" y="9" width="8" height="8" rx="2"/></g><rect x="17" y="18" width="8" height="8" rx="2" fill="white"/></svg>EVIDENCE</b><h1 id="title"></h1><small id="due"></small><button data-save="json">JSON 저장</button><button data-save="html" class="primary">HTML 저장</button></div></header>
+<main><div class="spread box" id="live"></div><div class="metrics" id="metrics"></div><nav id="nav"></nav><div id="body"></div><footer>완료율은 검토가 끝난 세부 과업의 비율입니다. 연구 결과의 신뢰도와 투입 시간은 별도로 판단합니다. 저장본은 내부용이며 공유 전 내용을 확인하세요.</footer></main>
+<div id="notice" role="status"></div>
+<script id="plan" type="application/json">{"title": "평균 계산기 검증 · 시연용 예제", "goal": "평균 계산 함수를 고치고 공식 문서와 비교합니다.", "due": "미정", "tasks": [{"area": "구현", "group": "평균 함수 수정", "name": "평균 함수 수정", "owner": "개발", "accept": "board_read로 소스를 읽고 평균 계산 오류를 board_write로 고치세요. 빈 입력은 ValueError를 내세요.", "permission": "edit", "source_plan": "f22227556fccda551ae2c9cbac571652905576ee63ffcb90aa3b0852e916a053", "id": "A1", "deps": [], "next": "", "input": "board_read로 소스를 읽고 평균 계산 오류를 board_write로 고치세요. 빈 입력은 ValueError를 내세요.", "due": "", "kind": "", "hours": 1.0, "start_h": 0.0, "end_h": 0.0, "critical": false, "blocked": false, "start_day": "", "end_day": "", "level": 0, "waiting": [], "note": "평균 계산식 수정 · 테스트 4건 통과", "finding": "", "proof": "evidence/A1.md", "reviewer": "총괄", "at": "2026-01-01T00:00:00Z", "status": "완료", "issue": "", "auto": "완료", "auto_note": "평균 계산식 수정 · 테스트 4건 통과", "proof_ok": true, "source": "0df57b624b61f423ff8ab32cc19010202a5400059b2299b3a3a9fdda7e5de8cd", "signature": "0df57b624b61f423ff8ab32cc19010202a5400059b2299b3a3a9fdda7e5de8cd", "manual": false, "thread": "개발"}, {"area": "외부 조사", "group": "공식 문서 확인", "name": "공식 문서 확인", "owner": "조사", "accept": "반드시 웹 검색 도구로 docs.python.org의 statistics.mean 공식 문서를 찾아 열고 빈 데이터 처리 규칙과 출처 URL을 제시하세요.", "permission": "web", "source_plan": "d06495547e633946588537ac6592648ac501caa9e367fc015dc770aef6374ca4", "id": "B1", "deps": [], "next": "", "input": "반드시 웹 검색 도구로 docs.python.org의 statistics.mean 공식 문서를 찾아 열고 빈 데이터 처리 규칙과 출처 URL을 제시하세요.", "due": "", "kind": "", "hours": 1.0, "start_h": 0.0, "end_h": 0.0, "critical": false, "blocked": false, "start_day": "", "end_day": "", "level": 0, "waiting": [], "note": "Python 공식 문서에서 빈 입력 예외 확인", "finding": "", "proof": "evidence/B1.md", "reviewer": "총괄", "at": "2026-01-01T00:01:00Z", "status": "완료", "issue": "", "auto": "완료", "auto_note": "Python 공식 문서에서 빈 입력 예외 확인", "proof_ok": true, "source": "494f61fc29ce079812667f37816cdbdfa3d131a35fabc18ac2ee37e6fc39c3ff", "signature": "494f61fc29ce079812667f37816cdbdfa3d131a35fabc18ac2ee37e6fc39c3ff", "manual": false, "thread": "조사"}, {"area": "재검토", "group": "수정본 재검토", "name": "수정본 재검토", "owner": "개발", "accept": "board_read로 수정된 실제 파일을 읽고 평균과 빈 입력 처리, [2,4,9]의 예상 결과를 검토하세요.", "permission": "read", "source_plan": "68709ea965045aa6c90286f7147034343857a8a0e63b16d108e04837b46b1ba8", "id": "C1", "deps": ["A1", "B1"], "next": "", "input": "board_read로 수정된 실제 파일을 읽고 평균과 빈 입력 처리, [2,4,9]의 예상 결과를 검토하세요.", "due": "", "kind": "", "hours": 1.0, "start_h": 0.0, "end_h": 0.0, "critical": false, "blocked": false, "start_day": "", "end_day": "", "level": 1, "waiting": [], "note": "수정본을 읽고 계산 결과 5.0과 예외 타입 차이 확인", "finding": "", "proof": "evidence/C1.md", "reviewer": "총괄", "at": "2026-01-01T00:02:00Z", "status": "완료", "issue": "", "auto": "완료", "auto_note": "수정본을 읽고 계산 결과 5.0과 예외 타입 차이 확인", "proof_ok": true, "source": "b19100f70bb1374b997e787cf7ac3c6dee746d359bdeb091944e460301fd240a", "signature": "b19100f70bb1374b997e787cf7ac3c6dee746d359bdeb091944e460301fd240a", "manual": false, "thread": "개발"}], "schedule": {"total_hours": 3.0, "remaining_hours": 0.0, "duration_hours": 0.0, "duration_days": 0, "hours_per_day": 8.0, "start": "", "end": "", "deadline": "", "overdue": false, "critical_path": [], "blocked": [], "warnings": []}, "workers": [{"name": "개발", "phase": "종료", "thread_id": "예시 대화 개발", "ids": ["A1", "C1"]}, {"name": "조사", "phase": "종료", "thread_id": "예시 대화 조사", "ids": ["B1"]}], "history": [{"at": "2026-01-01T00:00:00Z", "kind": "progress", "actor": "개발", "id": "A1", "text": "허용된 average.py 파일에서 평균 계산식을 검토하고 있습니다."}, {"at": "2026-01-01T00:00:00Z", "kind": "progress", "actor": "조사", "id": "B1", "text": "Python 공식 문서에서 빈 입력 처리 규칙을 확인하고 있습니다."}], "allowed": ["개발", "조사"], "enabled": false, "automatic": false}</script>
+<script>
+const live=false, token=""
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
+let data=JSON.parse($('plan').textContent),tab=0,chosen=0,query='',owner='',filter='',connected=live,busy=false,toast,time='',epoch=0,last='',pending=null
+const names=['작업 흐름','채팅창별 현황','세부 과업','일정 · 작업량','변경 이력 · 결정']
+const states=['대기','진행','부분 확인','차단','검토 요청','완료']
+const labels={tool:'도구 사용',dispatch:'배정',created:'채팅 생성',started:'착수',progress:'진행',reply:'응답',ended:'종료',error:'오류',message:'메시지',decision:'결정',override:'수동 변경',review:'검토',auto:'자동 배정',pause:'배정 중지',report:'보고'}
+const palette=[['#deedff','#15549e','#b8d4f4'],['#dff8ec','#116748','#b1e1cd'],['#fff3cc','#855900','#ebd696'],['#eae7ff','#5947a6','#d4ccfa'],['#e2f4ff','#175c87','#bfdff4']]
+const uniq=arr=>[...new Set(arr)],tasks=()=>data.tasks,areas=()=>uniq(tasks().map(t=>t.area)),workers=()=>data.workers||[],historyRows=()=>data.history||[]
+const options=(xs,v)=>xs.map(x=>'<option value="'+esc(x)+'" '+(x===v?'selected':'')+'>'+esc(x)+'</option>').join('')
+const when=x=>x&&!isNaN(Date.parse(x))?new Date(x).toLocaleString('ko-KR',{hour12:false}):x||''
+const link=id=>'<button class="link" data-task="'+esc(id)+'">'+esc(id)+'</button>'
+function stat(xs){
+ const count=a=>xs.filter(t=>a.includes(t.status)).length
+ const n=xs.length,c=count(['완료']),p=count(['진행','부분 확인','검토 요청']),b=count(['차단']),pct=k=>100*k/(n||1)
+ return {n,c,p,b,pc:Math.round(pct(c)),bar:'<div class="bar">'+[c,p,b].map(k=>'<i style="width:'+pct(k)+'%"></i>').join('')+'</div>'}
+}
+function summary(xs){let s=stat(xs);return s.bar+'<small>완료 '+s.c+'/'+s.n+' ('+s.pc+'%)　진행·검토 '+s.p+'　차단 '+s.b+'　대기 '+(s.n-s.c-s.p-s.b)+'</small>'}
+function badge(t){return '<span class="chip '+(t.status==='완료'?'good':t.status==='차단'||t.issue?'bad':['진행','부분 확인','검토 요청'].includes(t.status)?'blue':'')+'">'+esc(t.status)+(t.manual?' · 수동':'')+'</span>'}
+function notify(m){$('notice').textContent=m;clearTimeout(toast);toast=setTimeout(()=>$('notice').textContent='',4800)}
+function strip(){
+ const status=!live?'저장본 · 읽기 전용':connected?'실시간 연결':'연결 확인 필요'
+ $('live').innerHTML='<div class="row"><b class="'+(!live?'muted':connected?'good':'bad')+'"><span class="dot"></span>'+status+'</b><small>'+(live?'마지막 확인 '+esc(time):'서버에서 열면 편집과 자동 갱신을 사용할 수 있습니다.')+'</small></div><div class="row"><small>'+(live?(data.enabled?(data.automatic?'자동 배정 중':'개별 배정 가능'):'수동 운영'):'')+'</small><button class="link" data-tab="1">작업 채팅 '+workers().filter(w=>w.thread_id).length+'개 ↗</button></div>'
+}
+function header(){
+ document.title=data.title;$('title').textContent=data.title;$('due').textContent='최종 기한　'+(data.due||'미정')
+ strip()
+ const s=stat(tasks()),ready=tasks().filter(t=>t.status==='대기'&&!t.blocked&&!t.waiting?.length).length
+ const cards=[['세부 과업 진척',s.pc+'%','완료 '+s.c+' / '+s.n+'건',0],['착수 가능',ready+'건','진행·검토 '+s.p+'건',2],['차단 과업',s.b+'건','선행 대기 '+tasks().filter(t=>t.waiting?.length).length+'건',2],['남은 작업량',(data.schedule?.remaining_hours??'—')+' h','예상 기간 '+(data.schedule?.duration_days??'—')+' 근무일',3]]
+ $('metrics').innerHTML=cards.map(([a,b,c,k],i)=>'<button data-tab="'+k+'" data-filter="'+(i===2?'차단':i===1?'대기':'')+'">'+a+'<b style="color:'+(i===0?'#145abc':i===2&&s.b?'#b34823':'#172d46')+'">'+esc(b)+'</b>'+esc(c)+'</button>').join('')
+ $('nav').innerHTML=names.map((s,i)=>'<button data-tab="'+i+'" class="'+(i===tab?'active':'')+'">'+s+(i===2?' '+tasks().length+'건':'')+'</button>').join('')
+}
+function graph(){
+ const ids=new Map(tasks().map(t=>[t.id,t.area])),a=areas(),edges=new Map()
+ for(let t of tasks())for(let id of t.deps){
+   let from=a.indexOf(ids.get(id)),to=a.indexOf(t.area)
+   if(from>=0&&from!==to)edges.set(from+':'+to,[from,to])
+ }
+ const remaining=new Set(a.map((_,i)=>i)),rows=[]
+ while(remaining.size){
+   let row=[...remaining].filter(i=>![...edges.values()].some(([j,k])=>k===i&&remaining.has(j)))
+   if(!row.length)row=[[...remaining][0]]
+   while(row.length){const chunk=row.splice(0,4);rows.push(chunk);for(let i of chunk)remaining.delete(i)}
+ }
+ const width=Math.max(...rows.map(row=>row.length))*176
+ return '<div class="box"><div class="spread"><h2>전체 작업 의존 관계</h2><small>대분류를 선택해 세부 과업을 확인하세요.</small></div><p class="hint">'+esc(data.goal)+'</p><div class="scroll"><div id="graph" style="min-width:'+width+'px"><svg id="edges" data-lines="'+esc(JSON.stringify([...edges.values()]))+'" aria-hidden="true"></svg>'+rows.map(row=>'<div class="level">'+row.map(i=>{
+  let s=stat(tasks().filter(t=>t.area===a[i])),[bg,ink,bd]=palette[i%palette.length]
+  return '<button id="node'+i+'" class="node" style="--bg:'+bg+';--ink:'+ink+';--bd:'+bd+'" data-area="'+i+'" aria-pressed="'+(chosen===i)+'"><b>'+esc(a[i])+'</b>'+s.bar+'<span class="spread"><span>완료 '+s.c+'/'+s.n+'</span><span class="'+(s.b?'bad':'')+'">'+(s.b?'차단 '+s.b:s.c===s.n?'완료':s.p?'진행·검토 '+s.p:'대기 '+s.n)+'</span></span></button>'
+ }).join('')+'</div>').join('')+'</div></div><div class="spread"><small><span class="good">● 완료</span>　<span class="blue">● 진행·검토</span>　<span class="bad">● 차단</span>　● 대기</small><small>화살표는 서로 다른 대분류 사이의 선행 관계입니다.</small></div></div>'
+}
+function lines(){
+ const svg=$('edges');if(!svg)return
+ const rc=svg.getBoundingClientRect()
+ svg.innerHTML='<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M1 1L6 4L1 7" stroke="#6b83a2" fill="none" stroke-width="1.3"/></marker></defs>'+JSON.parse(svg.dataset.lines).map(([f,t])=>{
+  const a=$('node'+f).getBoundingClientRect(),b=$('node'+t).getBoundingClientRect()
+  const x=a.left+a.width/2-rc.left,X=b.left+b.width/2-rc.left,y=a.bottom-rc.top,Y=b.top-rc.top-4,h=(y+Y)/2
+  const d=Y-y<75&&Y>y?'M'+x+' '+y+'C'+x+' '+h+' '+X+' '+h+' '+X+' '+Y:'M'+x+' '+y+'v16H6V'+(Y-14)+'H'+X+'V'+Y
+  const sel=f===chosen||t===chosen
+  return '<path d="'+d+'" stroke="'+(sel?'#2364d7':'#9cafc3')+'" stroke-width="'+(sel?2:1.3)+'" fill="none" marker-end="url(#arr)"/>'
+ }).join('')
+}
+function detail(t){
+ const deps=t.deps.map(link).join(' ')
+ return '<article id="task-'+esc(t.id)+'"><div class="spread"><small>'+esc(t.id)+' · '+esc(t.owner)+'</small>'+badge(t)+'</div><h3>'+esc(t.name)+'</h3>'+
+ (deps?'<p>선행　'+deps+'</p>':'')+
+ [['기한',t.due],['작업 성격',t.kind],['실행 권한',({text:'대화',read:'파일 읽기',edit:'코드 수정',web:'웹 조사'})[t.permission]+(t.granted===false?' · 미승인':'')],['입력',t.input],['완료 기준',t.accept],['보고',t.auto_note],['검토 메모',t.note!==t.auto_note?t.note:''],['판정',t.finding],['근거',t.proof],['검토',t.reviewer],['확인 필요',t.issue],['다음 행동',t.next]].filter(r=>r[1]).map(([k,v])=>'<p class="'+(k==='확인 필요'?'bad':'')+'"><small>'+k+'　</small>'+esc(v)+'</p>').join('')+
+ '<small>자동 상태 '+esc(t.auto||t.status)+'　'+esc(when(t.at))+'</small>'+
+ (live?'<form class="stack gap" data-act="override"><input type="hidden" name="id" value="'+esc(t.id)+'"><select aria-label="상태 선택" name="status">'+options(states,states.includes(t.status)?t.status:'대기')+'</select><textarea name="note" aria-label="검토 메모" placeholder="검토 의견이나 차단 사유" rows="2">'+esc(t.note)+'</textarea><div class="row"><button class="primary">상태 저장</button><button type="button" class="link" data-reset="1">취소</button>'+(t.manual?'<button type="button" data-auto="'+esc(t.id)+'">자동 복귀</button>':'')+(!t.manual&&!t.waiting?.length&&['차단','부분 확인','대기'].includes(t.status)&&data.enabled&&t.granted!==false&&data.allowed?.includes(t.owner)?'<button type="button" data-dispatch="'+esc(t.id)+'">채팅 배정</button>':'')+'</div></form>':'')+'</article>'
+}
+function side(focus){
+ const a=areas()[chosen],xs=tasks().filter(t=>t.area===a)
+ const groups=uniq(xs.map(t=>t.group))
+ return '<aside id="side"><small class="blue">대분류　'+(chosen+1)+' / '+areas().length+'</small><h2>'+esc(a)+'</h2>'+summary(xs)+'<div class="hint">담당　'+esc(uniq(xs.map(t=>t.owner)).join(' · '))+'</div><h3>세부 작업 묶음</h3>'+groups.map((g,i)=>{
+  const ys=xs.filter(t=>t.group===g)
+  return '<details data-group="'+i+'" '+(ys.some(t=>t.id===focus)?'open':'')+'><summary><b>'+esc(g)+'</b>'+summary(ys)+'</summary>'+ys.map(detail).join('')+'</details>'
+ }).join('')+'</aside>'
+}
+function listRows(){
+ const xs=tasks().filter(t=>(!owner||t.owner===owner)&&(!filter||t.status===filter)&&(!query||[t.name,t.id,t.owner,t.area,t.group,t.note,t.auto_note,t.finding].join(' ').toLowerCase().includes(query.toLowerCase())))
+ return '<p><small>'+xs.length+'건</small></p><div class="scroll"><table><thead><tr><th>ID</th><th>대분류 / 중분류</th><th>과업</th><th>담당</th><th>상태</th><th>기한</th></tr></thead><tbody>'+xs.map(t=>'<tr><td>'+link(t.id)+'</td><td>'+esc(t.area)+' / '+esc(t.group)+'</td><td><button class="link" data-task="'+esc(t.id)+'">'+esc(t.name)+'</button><p><small>'+esc(t.next)+'</small></p></td><td>'+esc(t.owner)+'</td><td>'+badge(t)+'</td><td>'+esc(t.due||t.end_day||'—')+'</td></tr>').join('')+'</tbody></table></div>'
+}
+function list(){return '<section class="box stack"><h2>세부 과업</h2><div class="row"><input type="search" id="query" value="'+esc(query)+'" placeholder="ID · 과업 · 결과 검색" aria-label="작업 검색"><select id="owner" aria-label="담당"><option value="">전체 담당</option>'+options(uniq(tasks().map(t=>t.owner)),owner)+'</select><select id="filter" aria-label="상태"><option value="">전체 상태</option>'+options(uniq([...states,'선행 대기',...tasks().map(t=>t.status)]),filter)+'</select></div><div id="rows">'+listRows()+'</div></section>'}
+function schedule(){
+ const s=data.schedule||{}
+ return '<section class="box stack"><div class="spread"><h2>일정 · 작업량</h2><span class="chip '+(s.overdue?'bad':'blue')+'">'+esc(s.start)+' → '+esc(s.end||'예상일 미정')+(s.overdue?' · 기한 초과 예상':'')+'</span></div><div class="row"><b>전체 '+esc(s.total_hours)+' 인시</b> · 남은 작업 '+esc(s.remaining_hours)+' 인시 · 병렬 진행 시 '+esc(s.duration_hours)+'시간 ('+esc(s.duration_days)+' 근무일)</div><div class="hint">주요 경로　'+((s.critical_path||[]).map(link).join(' → ')||'—')+'</div>'+(s.warnings||[]).map(w=>'<p class="bad">'+esc(w)+'</p>').join('')+
+ '<div class="scroll"><table><thead><tr><th>ID</th><th>과업</th><th>담당</th><th>예상 작업량</th><th>시작</th><th>종료</th><th>계획</th></tr></thead><tbody>'+tasks().map(t=>'<tr><td>'+link(t.id)+'</td><td>'+esc(t.name)+'</td><td>'+esc(t.owner)+'</td><td>'+esc(t.hours)+' h</td><td>'+esc(t.start_day||'—')+'</td><td>'+esc(t.end_day||'—')+'</td><td>'+(t.blocked?'<span class="chip bad">차단 영향</span>':t.critical?'<span class="chip blue">주요 경로</span>':badge(t))+'</td></tr>').join('')+'</tbody></table></div></section>'
+}
+function events(chats=false){
+ const rows=historyRows().filter(h=>!chats||['tool','message','reply','progress','error','created','started','ended','dispatch'].includes(h.kind)).slice().reverse()
+ return rows.map(h=>'<article><div class="spread"><div class="row"><span class="chip '+(h.kind==='error'?'bad':'blue')+'">'+esc(Object.hasOwn(labels,h.kind)?labels[h.kind]:h.kind)+'</span><b>'+esc(h.actor)+(h.to?' → '+esc(h.to):'')+'</b>'+(h.id?link(h.id):'')+'</div><small>'+esc(when(h.at))+'</small></div><p style="white-space:pre-wrap">'+esc(h.text)+'</p></article>').join('')||'<p class="muted">아직 기록이 없습니다.</p>'
+}
+function form(message){
+ if(!live||message&&!data.enabled)return ''
+ let people=data.allowed||[];if(message&&!people.length)return ''
+ return '<form class="box stack" data-act="'+(message?'message':'decision')+'"><h3>'+(message?'채팅창에 메시지 보내기':'결정 기록 추가')+'</h3><div class="row">'+(message?'<select aria-label="수신 채팅창" name="to" required>'+options(people,'')+'</select>':'')+'<select aria-label="관련 과업" name="id"><option value="">과업 선택 (선택 사항)</option>'+options(tasks().map(t=>t.id),'')+'</select></div><textarea name="text" rows="3" placeholder="'+(message?'수신자가 확인할 요청과 근거':'결정 이유와 후속 작업')+'" aria-label="내용" required></textarea><button class="primary">'+(message?'전송':'기록')+'</button></form>'
+}
+function team(){
+ return '<div class="stack"><div class="box spread"><h2>채팅창별 현황</h2>'+(live&&data.enabled?'<button class="primary" data-switch="'+(data.automatic?'pause':'auto')+'">'+(data.automatic?'추가 배정 중지':'준비된 과업 자동 배정')+'</button>':'<small>작업 실행은 연결된 서버에서만 가능합니다.</small>')+'</div><div class="grid">'+workers().map(w=>'<section class="box"><div class="spread"><h3>'+esc(w.name)+'</h3><span class="chip blue">'+esc(w.phase)+'</span></div><small>'+esc(w.thread_id||(data.allowed.includes(w.name)?'채팅 생성 대기':'직접 수행'))+'</small><p>'+w.ids.map(link).join(' ')+'</p></section>').join('')+'</div>'+
+ '<section class="box"><h3>착수 가능</h3>'+(tasks().filter(t=>t.status==='대기'&&!t.blocked&&!t.waiting?.length).map(t=>'<article class="spread"><span>'+link(t.id)+'　'+esc(t.name)+'　<small>'+esc(t.thread||t.owner)+'</small></span>'+(live&&data.enabled&&t.granted!==false&&data.allowed?.includes(t.owner)&&!t.manual?'<button data-dispatch="'+esc(t.id)+'">배정</button>':'')+'</article>').join('')||'<p class="muted">대기 중인 독립 과업이 없습니다.</p>')+'</section>'+form(true)+'<div class="box"><h3>최근 활동</h3>'+events(true)+'</div></div>'
+}
+function draw(focus){
+ header()
+ if(!areas()[chosen])chosen=0
+ $('body').innerHTML=[()=>'<div class="layout">'+graph()+side(focus)+'</div>',team,list,schedule,()=>'<div class="stack">'+form(false)+'<div class="box"><h2>변경 이력 · 결정</h2>'+events()+'</div></div>'][tab]()
+ if(tab===0)requestAnimationFrame(lines)
+}
+function refresh(){
+ const scroll=$('side')?.scrollTop||0,opened=[...document.querySelectorAll('[data-group][open]')].map(x=>x.dataset.group)
+ const forms=[...document.forms].map(f=>[f.dataset.act,new FormData(f)])
+ const active=document.activeElement,focusIndex=[...document.forms].indexOf(active.form),focusName=active.name
+ const caret=active.tagName==='TEXTAREA'?[active.selectionStart,active.selectionEnd]:null
+ draw()
+ for(let el of document.querySelectorAll('[data-group]'))el.open=opened.includes(el.dataset.group)
+ if($('side'))$('side').scrollTop=scroll
+ for(let f of document.forms){
+  const old=forms.find(([a,d])=>a===f.dataset.act&&d.get('id')===new FormData(f).get('id')||a===f.dataset.act&&a!=='override')
+  if(old&&old[0]!=='override')for(const [k,v] of old[1])f.elements.namedItem(k).value=v
+ }
+ if(focusIndex>=0&&focusName&&tab!==0){
+  let field=document.forms[focusIndex]?.elements.namedItem(focusName)
+  if(field){field.focus({preventScroll:true});if(caret)field.setSelectionRange(...caret)}
+ }
+}
+async function post(obj){
+ if(!live||busy)return
+ busy=true;epoch++
+ try{
+  const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Board-Token':token},body:JSON.stringify(obj)})
+  const d=await r.json()
+  if(!r.ok||d.error)throw Error(d.error||'저장하지 못했습니다.')
+  data=d;pending=null;connected=true;time=new Date().toLocaleTimeString('ko-KR')
+  document.querySelectorAll('form').forEach(f=>{if(f.elements.text)f.reset()})
+  refresh();notify('반영했습니다.')
+ }catch(e){notify(e.message)}finally{busy=false}
+}
+function save(kind){
+ let text=JSON.stringify(data,null,2)
+ if(kind==='html'){
+  const copy=document.documentElement.cloneNode(true)
+  for(let id of ['live','metrics','nav','body','notice'])copy.querySelector('#'+id).replaceChildren()
+  copy.querySelector('#plan').textContent=text.replaceAll('<','\\u003c')
+  const script=copy.querySelector('script:not([id])')
+  script.textContent=script.textContent.replace(/const live=.*?\n/,'const live=false, token=null\n')
+  text='<!doctype html>'+copy.outerHTML
+ }
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:kind==='html'?'text/html':'application/json'}));a.download='board.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+document.addEventListener('click',e=>{
+ const v=e.target.closest('button')?.dataset;if(!v)return
+ if(v.reset){const f=e.target.closest('form');f.reset();delete f.dataset.dirty;return}
+ if(v.save)return save(v.save)
+ if(v.auto)return post({action:'override',id:v.auto,status:'자동',note:''})
+ if(v.dispatch)return post({action:'dispatch',id:v.dispatch})
+ if(v.switch)return post({action:v.switch})
+ if(v.task){
+  const t=tasks().find(t=>t.id===v.task);if(!t)return
+  chosen=areas().indexOf(t.area);tab=0;draw(v.task);$('task-'+t.id)?.scrollIntoView({block:'center'})
+ }else if(v.area!==undefined){chosen=Number(v.area);draw();if(innerWidth<941)$('side').scrollIntoView()}
+ else if(v.tab!==undefined){tab=Number(v.tab);filter=v.filter||'';owner=query='';draw()}
+})
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ const f=e.target;post({action:f.dataset.act,...Object.fromEntries(new FormData(f))})
+})
+document.addEventListener('input',e=>{
+ if(e.target.id==='query'){query=e.target.value;$('rows').innerHTML=listRows()}
+ if(e.target.form?.dataset.act==='override')e.target.form.dataset.dirty='1'
+})
+document.addEventListener('change',e=>{
+ if(!['owner','filter'].includes(e.target.id))return
+ owner=$('owner').value;filter=$('filter').value;$('rows').innerHTML=listRows()
+})
+async function poll(){
+ const id=epoch
+ try{
+  if(busy)return
+  const r=await fetch('/state',{cache:'no-store',signal:AbortSignal.timeout(7000)})
+  if(id!==epoch)return
+  if(!r.ok)throw Error()
+  const d=await r.json();if(id!==epoch)return
+  connected=true;time=new Date().toLocaleTimeString('ko-KR')
+  if(JSON.stringify(d)!==JSON.stringify(data)){
+   if(document.querySelector('[data-dirty]')||document.activeElement.id==='query'){
+    pending=d;time+=' · 편집 종료 후 갱신'
+   }else{data=d;pending=null;refresh()}
+  }
+ }catch{connected=false}finally{strip();setTimeout(poll,2500)}
+}
+window.addEventListener('resize',lines)
+draw();if(live)poll()
+</script></body></html>

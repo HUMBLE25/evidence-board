@@ -7,3 +7,4 @@ evidence/
 /board.html
 examples/**/board.html
 .env*
+grants.json

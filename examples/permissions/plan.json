@@ -1,0 +1,49 @@
+{
+  "title": "평균 계산기 검증",
+  "goal": "평균 계산 함수를 고치고 공식 문서와 비교합니다.",
+  "workers": [
+    "개발",
+    "조사"
+  ],
+  "tasks": [
+    {
+      "id": "A1",
+      "owner": "개발",
+      "permission": "edit",
+      "name": "평균 함수 수정",
+      "input": "board_read로 소스를 읽고 평균 계산 오류를 board_write로 고치세요. 빈 입력은 ValueError를 내세요.",
+      "group": "평균 함수 수정",
+      "area": "구현",
+      "hours": 1,
+      "accept": "board_read로 소스를 읽고 평균 계산 오류를 board_write로 고치세요. 빈 입력은 ValueError를 내세요.",
+      "deps": []
+    },
+    {
+      "id": "B1",
+      "owner": "조사",
+      "permission": "web",
+      "name": "공식 문서 확인",
+      "input": "반드시 웹 검색 도구로 docs.python.org의 statistics.mean 공식 문서를 찾아 열고 빈 데이터 처리 규칙과 출처 URL을 제시하세요.",
+      "group": "공식 문서 확인",
+      "area": "외부 조사",
+      "hours": 1,
+      "accept": "반드시 웹 검색 도구로 docs.python.org의 statistics.mean 공식 문서를 찾아 열고 빈 데이터 처리 규칙과 출처 URL을 제시하세요.",
+      "deps": []
+    },
+    {
+      "id": "C1",
+      "owner": "개발",
+      "permission": "read",
+      "name": "수정본 재검토",
+      "input": "board_read로 수정된 실제 파일을 읽고 평균과 빈 입력 처리, [2,4,9]의 예상 결과를 검토하세요.",
+      "group": "수정본 재검토",
+      "area": "재검토",
+      "hours": 1,
+      "accept": "board_read로 수정된 실제 파일을 읽고 평균과 빈 입력 처리, [2,4,9]의 예상 결과를 검토하세요.",
+      "deps": [
+        "A1",
+        "B1"
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 import argparse, hashlib, secrets, os
 from hub import location, Hub, controls, load_log, atomic
 from schedule import schedule
+from access import grants
 import json
 import re
 from datetime import datetime
@@ -49,7 +50,10 @@ def model(folder, log=None):
         deps = t.get("deps", [])
         require(isinstance(deps, list) and all(isinstance(i, str) for i in deps)
                 and len(set(deps)) == len(deps), key + " 선행 목록")
-        tasks[key] = dict(item, id=key, deps=deps, next=string(t, "next", ""),
+        mode=string(t,"permission","text")
+        require(mode in ("text","read","edit","web"), "권한 확인")
+        signature=hashlib.sha256(json.dumps([plan["goal"], t,plan.get("workers")],sort_keys=True).encode()).hexdigest()
+        tasks[key] = dict(item, permission=mode, source_plan=signature, id=key, deps=deps, next=string(t, "next", ""),
                           input=string(t,"input",""), due=string(t, "due", ""), kind=string(t, "kind", ""))
     schedule(list(tasks.values()),plan)
     reports = root / "reports"
@@ -83,6 +87,8 @@ def model(folder, log=None):
             t["proof_ok"]=bool(proof.startswith("evidence/") and
                 p.resolve().is_relative_to(root/"evidence") and p.is_file() and p.stat().st_size>0)
             h=hashlib.sha256(json.dumps([r,t["name"],t["accept"],t["input"],t["deps"]],sort_keys=True).encode())
+            if t["permission"]!="text":
+                h.update(t["source_plan"].encode())
             if t["proof_ok"]:
                 with p.open('rb') as f:
                     for chunk in iter(lambda:f.read(65536), b''):
@@ -211,6 +217,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("project",type=Path)
     ap.add_argument("--serve",type=int,metavar="PORT")
+    ap.add_argument("--grants",type=Path)
     ap.add_argument("--agents",action="store_true")
     ap.add_argument("--auto",action="store_true")
     args=ap.parse_args()
@@ -228,7 +235,7 @@ if __name__=="__main__":
             from threads import Threads
             factory=Threads
         lock=project_lock(root)
-        hub=Hub(root,model,factory)
+        hub=Hub(root,model,factory,grants(args.grants,root,data))
         try:
             serve(hub,args.serve,args.auto)
         finally:
